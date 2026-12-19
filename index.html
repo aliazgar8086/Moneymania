@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MeetingScribe — Online meeting minutes in your browser</title>
+  <meta name="description" content="Record, transcribe, tag and export professional meeting minutes. Private and runs in your browser." />
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">✎</span> MeetingScribe</div>
+    <div class="status" id="status" hidden><span class="dot"></span><span id="timer">00:00</span></div>
+    <div class="top-actions">
+      <button class="btn ghost" id="historyBtn" type="button">History</button>
+      <button class="btn ghost" id="newBtn" type="button">+ New meeting</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ SETUP ============ -->
+    <section id="setupView" class="view">
+      <div class="hero">
+        <h1>Turn every online meeting into <span class="grad">clear minutes</span>.</h1>
+        <p>Capture audio, take tagged notes, and export polished minutes. Everything stays in your browser.</p>
+      </div>
+
+      <form id="setupForm" class="card form">
+        <div class="row">
+          <label class="field">Meeting title
+            <input type="text" id="title" placeholder="Weekly product sync" />
+          </label>
+          <label class="field">Date &amp; time
+            <input type="datetime-local" id="when" />
+          </label>
+        </div>
+
+        <label class="field">Attendees <small>comma separated</small>
+          <input type="text" id="attendees" placeholder="Ali, Sara, John" />
+        </label>
+
+        <label class="field">Agenda <small>one item per line</small>
+          <textarea id="agenda" rows="4" placeholder="Project status&#10;Budget review&#10;Next steps"></textarea>
+        </label>
+
+        <fieldset class="options">
+          <legend>Capture</legend>
+          <label class="check"><input type="checkbox" id="optTab" checked /> Record meeting tab audio</label>
+          <label class="check"><input type="checkbox" id="optMic" checked /> Record my microphone</label>
+          <label class="check"><input type="checkbox" id="optTranscribe" checked /> Live transcript (microphone)
+            <select id="lang">
+              <option value="en-US">English (US)</option>
+              <option value="en-GB">English (UK)</option>
+              <option value="en-IN">English (India)</option>
+              <option value="hi-IN">Hindi</option>
+              <option value="ur-PK">Urdu</option>
+              <option value="ar-AE">Arabic</option>
+              <option value="es-ES">Spanish</option>
+              <option value="fr-FR">French</option>
+              <option value="de-DE">German</option>
+              <option value="pt-BR">Portuguese (Brazil)</option>
+            </select>
+          </label>
+        </fieldset>
+
+        <p class="notice" id="supportNote">
+          Tip: in the share dialog choose a <b>Chrome Tab</b> and tick <b>“Share tab audio”</b>.
+          The live transcript listens to your microphone only. You can also import a transcript file or type notes.
+        </p>
+
+        <button class="btn primary big block" type="submit">● Start meeting</button>
+      </form>
+    </section>
+
+    <!-- ============ LIVE ============ -->
+    <section id="liveView" class="view" hidden>
+      <div class="live-grid">
+        <section class="card transcript-card">
+          <div class="card-head">
+            <h2>Live notes &amp; transcript</h2>
+            <span class="muted small" id="txState"></span>
+            <div class="spacer"></div>
+            <div class="meter" title="Audio level"><i id="meter"></i></div>
+            <button class="btn ghost sm" id="importBtn" type="button">Import transcript</button>
+            <input type="file" id="importFile" accept=".txt,.vtt,.srt" hidden />
+          </div>
+          <div class="feed" id="feed"></div>
+          <div class="interim" id="interim"></div>
+          <div class="composer">
+            <input type="text" id="noteInput" placeholder="Type a note and press Enter… or write it, then click a tag" />
+            <div class="tags" id="tagButtons"></div>
+            <p class="muted small">Empty box + tag = tags the latest line. Shortcuts: Alt+1 Decision · Alt+2 Action · Alt+3 Question · Alt+4 Important</p>
+          </div>
+        </section>
+
+        <aside class="side">
+          <section class="card">
+            <h3>Who is speaking?</h3>
+            <select id="speaker"></select>
+            <p class="muted small">Labels new transcript lines.</p>
+          </section>
+          <section class="card">
+            <h3>Agenda</h3>
+            <ul id="agendaList" class="checklist"></ul>
+          </section>
+          <section class="card">
+            <h3>Highlights</h3>
+            <div id="counts" class="counts"></div>
+          </section>
+          <button class="btn danger big block" id="endBtn" type="button">■ End meeting</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ REVIEW ============ -->
+    <section id="reviewView" class="view" hidden>
+      <div class="review-head">
+        <div>
+          <h2 id="reviewTitle"></h2>
+          <p class="muted" id="reviewMeta"></p>
+        </div>
+        <div class="export-bar">
+          <label class="check"><input type="checkbox" id="inclTranscript" /> Include transcript</label>
+          <button class="btn ghost sm" id="regenBtn" type="button">↻ Regenerate</button>
+          <button class="btn sm" id="copyBtn" type="button">Copy as email</button>
+          <button class="btn sm" id="mdBtn" type="button">.md</button>
+          <button class="btn sm" id="wordBtn" type="button">Word</button>
+          <button class="btn sm accent" id="pdfBtn" type="button">PDF</button>
+          <button class="btn sm" id="txtBtn" type="button">Transcript</button>
+          <button class="btn sm" id="audioBtn" type="button">Audio</button>
+        </div>
+      </div>
+
+      <div class="review-grid">
+        <div class="editor-pane">
+          <textarea id="mdEditor" spellcheck="false" aria-label="Edit minutes (Markdown)"></textarea>
+        </div>
+        <article class="paper" id="preview"></article>
+      </div>
+    </section>
+  </main>
+
+  <!-- History drawer -->
+  <div id="drawer" class="drawer" hidden>
+    <div class="backdrop" data-close></div>
+    <aside class="drawer-panel">
+      <div class="card-head">
+        <h2>Meeting history</h2>
+        <div class="spacer"></div>
+        <button class="icon-btn" data-close type="button" aria-label="Close">✕</button>
+      </div>
+      <input type="text" id="search" placeholder="Search meetings…" />
+      <ul id="historyList" class="history"></ul>
+    </aside>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
