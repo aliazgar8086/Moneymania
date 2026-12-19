@@ -1,0 +1,11 @@
+{
+  "name": "meetingscribe",
+  "version": "1.0.0",
+  "description": "Browser-based Minutes-of-Meeting taker: record, tag notes, and export professional minutes. Private and local.",
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes serve -l 5173 ."
+  },
+  "keywords": ["meeting-minutes", "mom", "meeting-notes", "transcription", "action-items", "web-speech-api", "productivity"],
+  "license": "MIT"
+}
