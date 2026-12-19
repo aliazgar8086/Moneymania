@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Env
+.env
+.env.*
+
+# Build output
+dist/
+build/
+
+# Local recordings and exports
+*.webm
+*.mp4
+*.doc
+recordings/
